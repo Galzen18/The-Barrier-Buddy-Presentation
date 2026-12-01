@@ -4,12 +4,9 @@
 
 /*
  * QUOTE FORM DELIVERY
- * Quote requests are emailed to info@barrierbuddy.ca through FormSubmit
- * (https://formsubmit.co). The very first submission triggers a one-time
- * activation email to that inbox: click "Activate Form" in it, and every
- * request after that is delivered. To use another service (Formspree, a CRM
- * webhook…) replace quoteEndpoint with its URL.
- * Leave quoteEndpoint empty to run the forms in demo mode (nothing is sent).
+ * Quote and contact requests are sent to Formspree (https://formspree.io),
+ * which emails them to the address set up in the Formspree account.
+ * The thank-you message only appears when Formspree confirms receipt.
  */
 window.BB_CONFIG = window.BB_CONFIG || {
   email: "info@barrierbuddy.ca",
@@ -79,9 +76,10 @@ window.BB_CONFIG = window.BB_CONFIG || {
 
   document.querySelectorAll("form[data-quote-form]").forEach(function (form) {
     // Preselect product from ?product=fence|gate|both
-    var product = params.get("product");
+    var PRODUCTS = { fence: "Privacy fence", gate: "Gate", both: "Fence + gate" };
+    var product = PRODUCTS[params.get("product")];
     if (product) {
-      var radio = form.querySelector('input[name="product"][value="' + product + '"]');
+      var radio = form.querySelector('input[name="product_interest"][value="' + product + '"]');
       if (radio) radio.checked = true;
     }
 
@@ -91,13 +89,15 @@ window.BB_CONFIG = window.BB_CONFIG || {
     if (holder && saved && saved.summary) {
       holder.hidden = false;
       holder.querySelector("pre").textContent = saved.summary;
-      var hidden = form.querySelector('textarea[name="configuration"]');
-      if (hidden) hidden.value = saved.summary + (saved.link ? "\n\nDesign link: " + saved.link : "");
-      var both = form.querySelector('input[name="product"][value="' + (saved.hasGate ? "both" : "fence") + '"]');
+      var hidden = form.querySelector('textarea[name="fence_design"]');
+      var linkField = form.querySelector('input[name="design_link"]');
+      if (hidden) hidden.value = saved.summary;
+      if (linkField) linkField.value = saved.link || "";
+      var both = form.querySelector('input[name="product_interest"][value="' + (saved.hasGate ? PRODUCTS.both : PRODUCTS.fence) + '"]');
       if (both && !product) both.checked = true;
-      var len = form.querySelector('input[name="length"]');
+      var len = form.querySelector('input[name="fence_length_ft"]');
       if (len && !len.value && saved.lengthFt) len.value = saved.lengthFt;
-      var hSel = form.querySelector('select[name="height"]');
+      var hSel = form.querySelector('select[name="preferred_height"]');
       if (hSel && saved.heightFt) {
         var match = Array.prototype.find.call(hSel.options, function (o) { return o.text === saved.heightFt + " ft"; });
         hSel.value = match ? match.value : "Custom";
@@ -106,6 +106,7 @@ window.BB_CONFIG = window.BB_CONFIG || {
       if (rm) rm.addEventListener("click", function () {
         holder.hidden = true;
         if (hidden) hidden.value = "";
+        if (linkField) linkField.value = "";
         try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
       });
     }
@@ -117,11 +118,8 @@ window.BB_CONFIG = window.BB_CONFIG || {
       var btn = form.querySelector('button[type="submit"]');
       var status = form.querySelector(".form-status");
       var endpoint = (window.BB_CONFIG && window.BB_CONFIG.quoteEndpoint) || "";
-      if (form.querySelector('input[name="_honey"]') && form.querySelector('input[name="_honey"]').value) return; // spam bot
       var data = new FormData(form);
-      data.append("page", window.location.pathname);
-      var who = (data.get("name") || "").toString().trim();
-      data.set("_subject", "New Barrier Buddy quote request" + (who ? " — " + who : ""));
+      data.append("submitted_from_page", window.location.href.split("#")[0]);
 
       if (btn) { btn.disabled = true; btn.dataset.label = btn.innerHTML; btn.textContent = "Sending…"; }
 
@@ -133,15 +131,13 @@ window.BB_CONFIG = window.BB_CONFIG || {
       };
       var fail = function () {
         if (btn) { btn.disabled = false; btn.innerHTML = btn.dataset.label; }
-        if (status) status.innerHTML = 'Sorry, something went wrong sending your request. Please try again, or email us at <a href="mailto:info@barrierbuddy.ca">info@barrierbuddy.ca</a>.';
+        if (status) status.innerHTML = 'Something went wrong sending your request. Please try again, or email us at <a href="mailto:info@barrierbuddy.ca">info@barrierbuddy.ca</a>.';
       };
 
-      if (!endpoint) {
-        console.warn("[Barrier Buddy] Quote form is in demo mode — set BB_CONFIG.quoteEndpoint in assets/js/main.js to receive submissions.", Object.fromEntries(data.entries()));
-        setTimeout(done, 500);
-        return;
-      }
+      if (status) status.textContent = "";
+      if (!endpoint) { fail(); return; }
 
+      // Only show the thank-you message once Formspree confirms receipt (2xx).
       fetch(endpoint, { method: "POST", body: data, headers: { Accept: "application/json" } })
         .then(function (r) { if (r.ok) done(); else fail(); })
         .catch(fail);

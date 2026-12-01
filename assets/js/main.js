@@ -13,7 +13,7 @@
  */
 window.BB_CONFIG = window.BB_CONFIG || {
   email: "info@barrierbuddy.ca",
-  quoteEndpoint: "https://formsubmit.co/ajax/info@barrierbuddy.ca"
+  quoteEndpoint: "https://formspree.io/f/mdegryaq"
 };
 
 (function () {

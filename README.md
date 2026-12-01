@@ -19,11 +19,13 @@ Plain static HTML/CSS/JS with no build step. Host it on any static host (GitHub 
 
 ## Before going live
 
-1. **Activate the quote form email.** Quote requests are emailed to **info@barrierbuddy.ca** through FormSubmit (`BB_CONFIG.quoteEndpoint` in `assets/js/main.js`).
-   After the site is live, send one test quote: FormSubmit emails info@barrierbuddy.ca an activation link. Click **Activate Form**. Requests are not delivered until you do.
-   To use another service (Formspree, a CRM webhook…), replace the endpoint URL.
-2. **Phone number:** none is listed yet. Add it to the footer (`site-footer` in each page) and to `contact.html` if wanted.
-3. **More job photos:** put images in `assets/img/` and add entries to the `GALLERY` array in `assets/js/gallery.js` with `cats: ["projects"]`.
+1. **Test the quote forms.** The quote forms (home page and Contact page) send submissions to Formspree, which emails them to the inbox linked to your Formspree account.
+   - The endpoint is `BB_CONFIG.quoteEndpoint` in `assets/js/main.js` (currently `https://formspree.io/f/mdegryaq`). To use a different Formspree form, replace that URL.
+   - Forms are sent as a POST with `Accept: application/json`. The thank-you message only appears when Formspree replies OK; otherwise visitors see an error with the phone number and email address.
+   - Each email has the subject "New Barrier Buddy quote request" (hidden `_subject` field). The hidden `_gotcha` field is Formspree's spam trap.
+   - Quotes sent from **Build Your Fence** include the design details (`fence_design`) and its share link (`design_link`).
+   - After the site is live, send one real test quote. Formspree may ask you to confirm the form the first time; check the inbox linked to your Formspree account and the form's settings at formspree.io.
+2. **More job photos:** put images in `assets/img/` and add entries to the `GALLERY` array in `assets/js/gallery.js` with `cats: ["projects"]`.
 
 ## Structure
 

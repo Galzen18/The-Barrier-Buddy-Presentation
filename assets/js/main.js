@@ -131,7 +131,7 @@ window.BB_CONFIG = window.BB_CONFIG || {
       };
       var fail = function () {
         if (btn) { btn.disabled = false; btn.innerHTML = btn.dataset.label; }
-        if (status) status.innerHTML = 'Something went wrong sending your request. Please try again, or email us at <a href="mailto:info@barrierbuddy.ca">info@barrierbuddy.ca</a>.';
+        if (status) status.innerHTML = 'Something went wrong sending your request. Please try again, call us at <a href="tel:+15149290404">514-929-0404</a>, or email us at <a href="mailto:info@barrierbuddy.ca">info@barrierbuddy.ca</a>.';
       };
 
       if (status) status.textContent = "";
